@@ -17,4 +17,4 @@ jobs:
     uses: sigrun-ai/sigrun/.github/workflows/ext-ci.yml@main
     with:
       needs-core: true
-      core-ref: release
+      core-ref: main
