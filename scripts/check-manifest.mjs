@@ -62,8 +62,8 @@ check(typeof manifest.bugs?.url === "string", "package.json: bugs.url absent");
 check(typeof manifest.homepage === "string", "package.json: homepage absent");
 
 /** Every host module a sigrun extension/provider imports must be a peer.
- * The family develops against the pi-durable 1.6.0 host family
- * (peers accept ~1.6.0; devDeps pin 1.6.0 exactly), keeping one
+ * The family develops against the pi-durable 1.12.0 host family
+ * (peers accept ~1.12.0; devDeps pin 1.12.0 exactly), keeping one
  * type-compatible copy of chord/pi-ai/pi-durable.
  * typebox is pi-ai's own exact dependency (1.3.27) — the
  * host-linked single copy extensions see.
@@ -72,18 +72,18 @@ check(typeof manifest.homepage === "string", "package.json: homepage absent");
  * peer floor names that release while devDeps link core's workspace. */
 const HOST_MODULE_PINS = {
 	"@sigrun/sigrun": ">=0.15.0",
-	"@earendil-works/pi-durable": "~1.6.0",
-	"@earendil-works/pi-ai": "~1.6.0",
-	"@earendil-works/chord": "~1.6.0",
-	"@earendil-works/pi-codemode": "~1.6.0",
+	"@earendil-works/pi-durable": "~1.12.0",
+	"@earendil-works/pi-ai": "~1.12.0",
+	"@earendil-works/chord": "~1.12.0",
+	"@earendil-works/pi-codemode": "~1.12.0",
 	typebox: "1.3.27",
 };
-/** Development happens against pi-durable 1.6.0 (exact). */
+/** Development happens against pi-durable 1.12.0 (exact). */
 const DEV_PIN_OVERRIDES = {
-	"@earendil-works/chord": "1.6.0",
-	"@earendil-works/pi-ai": "1.6.0",
-	"@earendil-works/pi-codemode": "1.6.0",
-	"@earendil-works/pi-durable": "1.6.0",
+	"@earendil-works/chord": "1.12.0",
+	"@earendil-works/pi-ai": "1.12.0",
+	"@earendil-works/pi-codemode": "1.12.0",
+	"@earendil-works/pi-durable": "1.12.0",
 };
 const peers = manifest.peerDependencies ?? {};
 const devDeps = manifest.devDependencies ?? {};
