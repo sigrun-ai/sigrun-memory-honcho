@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-26
+
+### Changed
+
+- pi-durable 1.12.0, pi-ai 1.12.0 and chord 1.12.0, with the declared peers moved to `~1.12.0` and the dev pins to `1.12.0` — the shape a 1.12.0 host requires, since its loader quarantines an extension whose declared peer excludes the running host and treats pi-durable as an EXACT host module.
+- The dev toolchain moves with the family: TypeScript 7.1.2 and vitest 5.1.2.
+
 ## [0.3.0] - 2026-11-24
 
 ### Changed
@@ -20,7 +27,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.1] - 2026-11-12
 
 ### Added
-
 - The factory result declares the display title `Honcho`, and the settings
   page surfaces the `HONCHO_URL` env fallback on the affected settings.
 
@@ -46,19 +52,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   fallback — it is never a settings value.
 
 ## [0.1.6] - 2026-11-08
-
 - CI: test against the latest released core (core-ref: release). No code change.
 
 ## [0.1.3] - 2026-11-07
 
 ## [0.1.4] - 2026-11-07
-
 - CI: needs-core true (the release tag corrects the 0.1.3 workflow miss; no code change from 0.1.3).
 
 ## [0.1.5] - 2026-11-07
 
 ### Added
-
 - Read-only Honcho view: peer card and filterable conclusions explorer,
   plus conclusion detail with linked premises, used-by conclusions and
   explicit-message citations. Selection history supports premise drill-in
@@ -71,7 +74,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.2] - 2026-11-03
 
 ### Fixed
-
 - Worker `endedAt` bookkeeping: the `engineClient === undefined` early
   return inside the refresh gate skipped `status.endedAt`, leaving the
   status route with a started-but-never-ended run. The gate now falls
@@ -90,7 +92,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   catch shape (same prefix, conversation id, error).
 
 ### Added
-
 - `makeLeadingEdgeHook` exported from `src/index.ts` — the composition
   test uses the factory instead of re-implementing the hook body
   verbatim (drift risk).
@@ -104,7 +105,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.1] - 2026-10-31
 
 ### Fixed
-
 - `establish` adds session peers via the SDK's tuple form
   (`[[peerId, {observeMe, observeOthers}]]`) instead of the documented
   map form — the SDK's client-side zod union rejects the map form, so
