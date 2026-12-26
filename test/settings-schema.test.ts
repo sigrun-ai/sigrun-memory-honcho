@@ -77,13 +77,18 @@ const DEFAULTS = {
 	anchorWindow: 1000,
 } as const;
 
+/** A schema's declared properties as JSON (pi-schema's `Schema<T>` is opaque). */
+function props(schema: unknown): Record<string, any> {
+	return (schema as { properties?: Record<string, any> }).properties ?? {};
+}
+
 describe("memory-honcho settings schema", () => {
 	test("schema is drawable", () => {
 		assertDrawable(HONCHO_SETTINGS_SCHEMA);
 	});
 
 	test("baseUrl declares its env fallback", () => {
-		const baseUrl = HONCHO_SETTINGS_SCHEMA.properties.baseUrl as unknown as Record<string, unknown>;
+		const baseUrl = props(HONCHO_SETTINGS_SCHEMA).baseUrl as Record<string, unknown>;
 		expect(baseUrl["x-sigrun-env"]).toBe("HONCHO_URL");
 	});
 

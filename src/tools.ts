@@ -13,7 +13,7 @@
  * The README documents the visibility caveat.
  */
 
-import { Type } from "typebox";
+import { lit, map, obj, opt, str, union } from "@earendil-works/pi-schema";
 import { defineTool, type ToolRegistration } from "@earendil-works/pi-durable";
 import type { ConversationId } from "@earendil-works/pi-durable";
 import type { Peer } from "@honcho-ai/sdk";
@@ -103,9 +103,9 @@ function clientOrThrow(): HonchoClient {
 			"Search the user's Honcho memory for messages relevant to the query. " +
 			"Returns matching messages, sliced to the preview length, annotated with " +
 			"their source conversation id.",
-		parameters: Type.Object({
-			query: Type.String({ description: "The search query." }),
-		}),
+		parameters: obj({
+			query: str({ description: "The search query." }),
+		}, { open: true }),
 		async execute(args, api, _context) {
 			try {
 				// Resolve the engine first so settings are initialized.
@@ -139,21 +139,21 @@ function clientOrThrow(): HonchoClient {
 		description:
 			"Ask the agent's Honcho representation of the user a natural-language " +
 			"question. Returns the answer, or the no-memory text when there is none.",
-		parameters: Type.Object({
-			query: Type.String({ description: "The question to ask." }),
-			reasoningLevel: Type.Optional(
-				Type.Union(
+		parameters: obj({
+			query: str({ description: "The question to ask." }),
+			reasoningLevel: opt(
+				union(
 					[
-						Type.Literal("minimal"),
-						Type.Literal("low"),
-						Type.Literal("medium"),
-						Type.Literal("high"),
-						Type.Literal("max"),
+						lit("minimal"),
+						lit("low"),
+						lit("medium"),
+						lit("high"),
+						lit("max"),
 					],
 					{ description: "Reasoning level for the query; default \"low\"." },
 				),
 			),
-		}),
+		}, { open: true }),
 		async execute(args, api, _context) {
 			try {
 				const conversationId = Number(api.conversationId);
@@ -179,9 +179,9 @@ function clientOrThrow(): HonchoClient {
 		description:
 			"Record a fact about the user as a Honcho conclusion. " +
 			"The fact is user-level (cross-conversation), not conversation-scoped.",
-		parameters: Type.Object({
-			content: Type.String({ description: "The fact to remember." }),
-		}),
+		parameters: obj({
+			content: str({ description: "The fact to remember." }),
+		}, { open: true }),
 		async execute(args, api, _context) {
 			try {
 				const conversationId = Number(api.conversationId);

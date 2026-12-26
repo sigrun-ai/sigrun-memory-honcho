@@ -12,7 +12,7 @@
  * user-level conclusion, matching the cross-conversation recall ruling.
  * The README documents the visibility caveat.
  */
-import { Type } from "typebox";
+import { lit, obj, opt, str, union } from "@earendil-works/pi-schema";
 import { defineTool } from "@earendil-works/pi-durable";
 /** The no-memory text returned by search (empty) and chat (null). */
 const NO_MEMORY_TEXT = "No relevant memory found.";
@@ -69,9 +69,9 @@ export function createTools(deps) {
         description: "Search the user's Honcho memory for messages relevant to the query. " +
             "Returns matching messages, sliced to the preview length, annotated with " +
             "their source conversation id.",
-        parameters: Type.Object({
-            query: Type.String({ description: "The search query." }),
-        }),
+        parameters: obj({
+            query: str({ description: "The search query." }),
+        }, { open: true }),
         async execute(args, api, _context) {
             try {
                 // Resolve the engine first so settings are initialized.
@@ -103,16 +103,16 @@ export function createTools(deps) {
         name: "honcho_chat",
         description: "Ask the agent's Honcho representation of the user a natural-language " +
             "question. Returns the answer, or the no-memory text when there is none.",
-        parameters: Type.Object({
-            query: Type.String({ description: "The question to ask." }),
-            reasoningLevel: Type.Optional(Type.Union([
-                Type.Literal("minimal"),
-                Type.Literal("low"),
-                Type.Literal("medium"),
-                Type.Literal("high"),
-                Type.Literal("max"),
+        parameters: obj({
+            query: str({ description: "The question to ask." }),
+            reasoningLevel: opt(union([
+                lit("minimal"),
+                lit("low"),
+                lit("medium"),
+                lit("high"),
+                lit("max"),
             ], { description: "Reasoning level for the query; default \"low\"." })),
-        }),
+        }, { open: true }),
         async execute(args, api, _context) {
             try {
                 const conversationId = Number(api.conversationId);
@@ -137,9 +137,9 @@ export function createTools(deps) {
         name: "honcho_remember",
         description: "Record a fact about the user as a Honcho conclusion. " +
             "The fact is user-level (cross-conversation), not conversation-scoped.",
-        parameters: Type.Object({
-            content: Type.String({ description: "The fact to remember." }),
-        }),
+        parameters: obj({
+            content: str({ description: "The fact to remember." }),
+        }, { open: true }),
         async execute(args, api, _context) {
             try {
                 const conversationId = Number(api.conversationId);

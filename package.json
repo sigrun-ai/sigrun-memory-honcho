@@ -28,22 +28,22 @@
 		"@honcho-ai/sdk": "2.1.2"
 	},
 	"peerDependencies": {
-		"@sigrun/sigrun": ">=0.15.0",
 		"@earendil-works/chord": "~1.12.0",
 		"@earendil-works/pi-ai": "~1.12.0",
 		"@earendil-works/pi-durable": "~1.12.0",
-		"typebox": "1.3.27"
+		"@earendil-works/pi-schema": "~1.12.0",
+		"@sigrun/sigrun": ">=0.15.0"
 	},
 	"devDependencies": {
 		"@earendil-works/chord": "1.12.0",
 		"@earendil-works/pi-ai": "1.12.0",
 		"@earendil-works/pi-durable": "1.12.0",
+		"@earendil-works/pi-schema": "1.12.0",
 		"@sigrun/sigrun": "file:../sigrun",
 		"@types/node": "^26.6.4",
 		"tsx": "^4.23.15",
 		"typescript": "^7.1.2",
-		"vitest": "^5.1.2",
-		"typebox": "1.3.27"
+		"vitest": "^5.1.2"
 	},
 	"license": "MIT",
 	"repository": {

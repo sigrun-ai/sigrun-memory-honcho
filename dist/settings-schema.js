@@ -3,12 +3,21 @@
  * applies the old parser's defaults and repairs malformed values live;
  * the API key remains in the secrets store (`api-key`) with env fallback.
  */
-import { Type } from "typebox";
+import { int, obj, opt, str } from "@earendil-works/pi-schema";
+/**
+ * Widen a pi-schema schema to the host's structural JSON-Schema contract
+ * (`SettingsJsonSchema = Readonly<Record<string, unknown>>`).
+ *
+ * The annotation is load-bearing for DECLARATION EMIT as well as for the host
+ * contract: pi-schema brands its schemas with a private `STATIC` symbol, which
+ * `tsc --declaration` cannot name in an exported const (TS4023). Naming the
+ * type here gives the emitted .d.ts something it can write.
+ */
 function asJsonSchema(schema) {
     return schema;
 }
 function positiveInteger(title, defaultValue, description) {
-    return Type.Integer({
+    return int({
         title,
         minimum: 1,
         default: defaultValue,
@@ -16,22 +25,22 @@ function positiveInteger(title, defaultValue, description) {
         "x-sigrun-apply": "live",
     });
 }
-export const HONCHO_SETTINGS_SCHEMA = asJsonSchema(Type.Object({
-    agentPeerId: Type.String({
+export const HONCHO_SETTINGS_SCHEMA = (obj({
+    agentPeerId: str({
         title: "Agent peer ID",
         minLength: 1,
         default: "sigrun",
         description: "The Honcho peer that observes conversations and answers as this agent.",
         "x-sigrun-apply": "live",
     }),
-    baseUrl: Type.Optional(Type.String({
+    baseUrl: opt(str({
         title: "Honcho base URL",
         minLength: 1,
         description: "Custom Honcho endpoint; absent uses HONCHO_URL or the public Honcho API.",
         "x-sigrun-apply": "live",
         "x-sigrun-env": "HONCHO_URL",
     })),
-    workspaceId: Type.String({
+    workspaceId: str({
         title: "Workspace ID",
         minLength: 1,
         default: "sigrun",
@@ -46,4 +55,4 @@ export const HONCHO_SETTINGS_SCHEMA = asJsonSchema(Type.Object({
     outboxRetentionDays: positiveInteger("Outbox retention (days)", 30, "Days pending capture records remain before the sweeper drops them."),
     deliveredBatchWindow: positiveInteger("Delivered batch window", 200, "Number of delivered batch IDs retained for duplicate delivery suppression."),
     anchorWindow: positiveInteger("Anchor window", 1000, "Number of fork anchors retained per conversation for continuity lookups."),
-}));
+}, { open: true }));
