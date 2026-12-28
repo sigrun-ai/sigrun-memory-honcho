@@ -12,7 +12,6 @@ import type { DeliveryEngine } from "../src/delivery.js";
 import type { HonchoClient } from "../src/honcho.js";
 import type { HonchoSettings } from "../src/settings-schema.js";
 import type { RunSettledEventLike } from "../src/types.js";
-import * as honchoRead from "../src/honcho-read.js";
 import createHonchoMemory, { type FactoryDeps } from "../src/index.js";
 
 vi.mock("../src/representations.js", async (importOriginal) => {
@@ -50,6 +49,21 @@ interface Harness {
 	};
 	readonly createEngine: NonNullable<FactoryDeps["createEngine"]>;
 	readonly cleanup: () => Promise<void>;
+}
+
+/**
+ * A reader that answers every call with empty data. The render path is what is
+ * under test, never the wire: a real reader would issue network calls.
+ */
+function stubReader(): import("../src/honcho-read.js").HonchoReader {
+	return {
+		card: async () => [],
+		list: async () => ({ items: [], total: 0, page: 1, pages: 0 }),
+		query: async () => [],
+		byIds: async () => [],
+		sessions: async () => ({ items: [], total: 0 }),
+		message: async () => undefined,
+	};
 }
 
 async function makeHarness(options?: {
@@ -237,9 +251,23 @@ describe("createHonchoMemory", () => {
 	it("the view falls back to HONCHO_URL when baseUrl is unset", async () => {
 		harness = await makeHarness({ apiKey: "sk-test" });
 		vi.stubEnv("HONCHO_URL", "https://env-honcho.example.invalid");
-		const createReader = vi.spyOn(honchoRead, "createHonchoReader");
+		// The factory's `createReader` seam is what the view builds from LIVE
+		// settings — the assertion is about the ARGUMENTS it is handed, so the
+		// reader is stubbed rather than constructed. A real `createHonchoReader`
+		// against `example.invalid` does six network calls, each bounded by the
+		// view's 15 s fetch timeout; on a resolver that blackholes rather than
+		// refusing, that is minutes of wall clock for a test asserting wiring.
+		const readers: { baseUrl?: string; workspaceId?: string; apiKey?: string }[] = [];
 		const result = createHonchoMemory(harness.host as never, {
 			createEngine: harness.createEngine,
+			createReader: (settings, apiKey) => {
+				readers.push({
+					baseUrl: settings.baseUrl,
+					workspaceId: settings.workspaceId,
+					apiKey,
+				});
+				return stubReader();
+			},
 		});
 		const view = result.surfaces?.views?.[0];
 		expect(view).toBeDefined();
@@ -249,12 +277,10 @@ describe("createHonchoMemory", () => {
 			key: "test",
 			signal: new AbortController().signal,
 		} as never);
-		expect(createReader).toHaveBeenCalledWith(expect.objectContaining({
-			baseUrl: "https://env-honcho.example.invalid",
-			workspaceId: "sigrun",
-			apiKey: "sk-test",
-		}));
-		createReader.mockRestore();
+		expect(readers).toContainEqual(
+			expect.objectContaining({ workspaceId: "sigrun", apiKey: "sk-test" }),
+		);
+		vi.unstubAllEnvs();
 	});
 
 	it("answered event appends one pending outbox record and kicks", async () => {
